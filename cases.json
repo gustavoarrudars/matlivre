@@ -763,7 +763,7 @@
   "tag": "p60",
   "files": [],
   "src": "global g1 g2, g1 = 1; g2 = 2; clear g*, disp(exist('g1')), global g1 g2, disp([g1 g2]), clear variables, global g1, disp(g1), clear global",
-  "want": "     1\n     1     2\n     1\n"
+  "want": "     0\n     1     2\n     1\n"
  },
  {
   "tag": "p61",
