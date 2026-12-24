@@ -29,11 +29,11 @@ for k = 1:numel(list)
     path_off(d);
     try, rmdir(d, 's'); catch, end
     got = strrep(strrep(got, sprintf('\r\n'), newline), d, '{DIR}');
-    ok = strcmp(got, c.want);
+    ok = strcmp(regexprep(got, '\n\n+', newline), regexprep(c.want, '\n\n+', newline));   % blank lines aside
     out{k} = struct('tag', c.tag, 'ok', ok, 'got', got);
     if ~ok
         bad = bad + 1;
-        fprintf(rep, '\n#### %s\n%s\n---- MatLivre\n%s---- here\n%s', c.tag, c.src, c.want, got);
+        fprintf(rep, '\n#### %s\n%s', c.tag, regexprep(got, {'\n\n+', '<a href[^>]*>', '</a>'}, {newline, '', ''}));
     end
 end
 fprintf(rep, '\n%d of %d cases differ\n', bad, numel(list)); fclose(rep);

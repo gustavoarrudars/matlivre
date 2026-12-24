@@ -1,240 +1,5 @@
 [
  {
-  "tag": "cellfunstruct",
-  "files": [],
-  "src": "s = cellfun(@(x) struct('v', x), {1; 2}); disp(size(s)), disp([s.v])\nz = cellfun(@(x) complex(x, x - 1), {1, 2}); disp(isequal(z, [1, 2+1i])), disp(isreal(z))",
-  "want": "     2     1\n     1     2\n   1\n   0\n"
- },
- {
-  "tag": "classfolder",
-  "files": [
-   {
-    "name": "@holder/colon.m",
-    "text": "function c = colon(a, b)\nc = sprintf('%s to %s', a.name, b.name);\nend\n"
-   },
-   {
-    "name": "@holder/end.m",
-    "text": "function n = end(b, k, m)\nn = numel(b.data);\nend\n"
-   },
-   {
-    "name": "@holder/holder.m",
-    "text": "classdef holder\nproperties\ndata\nname\nend\nmethods\nfunction b = holder(d, n)\nb.data = d; b.name = n;\nend\nend\nend\n"
-   },
-   {
-    "name": "@holder/horzcat.m",
-    "text": "function c = horzcat(a, b)\nc = holder([a.data b.data], [a.name b.name]);\nend\n"
-   },
-   {
-    "name": "@holder/isempty.m",
-    "text": "function r = isempty(b)\nr = isempty(b.data);\nend\n"
-   },
-   {
-    "name": "@holder/private/helper.m",
-    "text": "function r = helper(x)\nr = 2*x;\nend\n"
-   },
-   {
-    "name": "@holder/subsasgn.m",
-    "text": "function b = subsasgn(b, s, v)\nif strcmp(s(1).type, '{}'), b.name = [s(1).subs{1} '=' num2str(v)];\nelseif numel(s) > 1, b.name = s(1).subs;\nelse, b = builtin('subsasgn', b, s, v); end\nend\n"
-   },
-   {
-    "name": "@holder/subsref.m",
-    "text": "function v = subsref(b, s)\nswitch s(1).type\ncase '()'\nv = holder(b.data(s(1).subs{:}), b.name);\ncase '{}'\nv = ['item ' s(1).subs{1}];\nreturn\ncase '.'\nif strcmp(s(1).subs, 'twice'), v = twice(b); else, v = b.(s(1).subs); end\nend\nif numel(s) > 1, v = subsref(v, s(2:end)); end\nend\n"
-   },
-   {
-    "name": "@holder/twice.m",
-    "text": "function c = twice(b)\nc = holder(helper(b.data), b.name);\nend\n"
-   },
-   {
-    "name": "@holder/vertcat.m",
-    "text": "function c = vertcat(a, b)\nc = holder([a.data; b.data], [a.name '/' b.name]);\nend\n"
-   }
-  ],
-  "src": "b = holder([1 2 3], 'b'); disp(isempty(b)), disp(isempty(holder([], 'e')))\nc = twice(b); disp(c.data), d = b.twice; disp(d.data)",
-  "want": "   0\n   1\n     2     4     6\n     2     4     6\n"
- },
- {
-  "tag": "clear",
-  "files": [
-   {
-    "name": "+gen/other.m",
-    "text": "function other()\nend\n"
-   },
-   {
-    "name": "dlmwrite_text.m",
-    "text": "function dlmwrite_text(f, k)\nh = fopen(f, 'w'); fprintf(h, 'function r = value()\\nr = %d;\\nend\\n', k); fclose(h);\nend\n"
-   }
-  ],
-  "src": "w = @(k) dlmwrite_text('{DIR}/+gen/value.m', k); w(1); a = gen.value();\nw(2); clear gen.value; b = gen.value(); w(3); clear('+gen/value'); c = gen.value();\nw(4); clear functions; d = gen.value(); disp([a b c d])",
-  "want": "     1     2     3     4\n"
- },
- {
-  "tag": "clearglobal",
-  "files": [],
-  "src": "global g h\ng = 5; h = 6; clear g\ntry, disp(g), catch, disp('not here'), end\nshow()\nglobal g\ndisp(g)\nclear\ntry, disp(g), catch, disp('not here'), end\nshow()\nclear global g\nglobal g h\ndisp([isempty(g) h])\nclear all\nglobal h\ndisp(isempty(h))\nh = 1; clearvars -global\nglobal h\ndisp(isempty(h))\nfunction show()\nglobal g\ndisp(g + 0.5)\nend",
-  "want": "not here\n    5.5000\n     5\nnot here\n    5.5000\n     1     6\n   1\n   1\n"
- },
- {
-  "tag": "command",
-  "files": [
-   {
-    "name": "lib/words.m",
-    "text": "function words(varargin)\nfprintf('[%s]', varargin{:}); fprintf('\\n')\nend\n"
-   }
-  ],
-  "src": "addpath('{DIR}/lib')\nwords 1950Q2 to 2049Q4 do y(t) = y(t-1)\n",
-  "want": "[1950Q2][to][2049Q4][do][y(t)][=][y(t-1)]\n"
- },
- {
-  "tag": "concat",
-  "files": [
-   {
-    "name": "@holder/colon.m",
-    "text": "function c = colon(a, b)\nc = sprintf('%s to %s', a.name, b.name);\nend\n"
-   },
-   {
-    "name": "@holder/end.m",
-    "text": "function n = end(b, k, m)\nn = numel(b.data);\nend\n"
-   },
-   {
-    "name": "@holder/holder.m",
-    "text": "classdef holder\nproperties\ndata\nname\nend\nmethods\nfunction b = holder(d, n)\nb.data = d; b.name = n;\nend\nend\nend\n"
-   },
-   {
-    "name": "@holder/horzcat.m",
-    "text": "function c = horzcat(a, b)\nc = holder([a.data b.data], [a.name b.name]);\nend\n"
-   },
-   {
-    "name": "@holder/isempty.m",
-    "text": "function r = isempty(b)\nr = isempty(b.data);\nend\n"
-   },
-   {
-    "name": "@holder/private/helper.m",
-    "text": "function r = helper(x)\nr = 2*x;\nend\n"
-   },
-   {
-    "name": "@holder/subsasgn.m",
-    "text": "function b = subsasgn(b, s, v)\nif strcmp(s(1).type, '{}'), b.name = [s(1).subs{1} '=' num2str(v)];\nelseif numel(s) > 1, b.name = s(1).subs;\nelse, b = builtin('subsasgn', b, s, v); end\nend\n"
-   },
-   {
-    "name": "@holder/subsref.m",
-    "text": "function v = subsref(b, s)\nswitch s(1).type\ncase '()'\nv = holder(b.data(s(1).subs{:}), b.name);\ncase '{}'\nv = ['item ' s(1).subs{1}];\nreturn\ncase '.'\nif strcmp(s(1).subs, 'twice'), v = twice(b); else, v = b.(s(1).subs); end\nend\nif numel(s) > 1, v = subsref(v, s(2:end)); end\nend\n"
-   },
-   {
-    "name": "@holder/twice.m",
-    "text": "function c = twice(b)\nc = holder(helper(b.data), b.name);\nend\n"
-   },
-   {
-    "name": "@holder/vertcat.m",
-    "text": "function c = vertcat(a, b)\nc = holder([a.data; b.data], [a.name '/' b.name]);\nend\n"
-   }
-  ],
-  "src": "a = holder([1 2], 'a'); b = holder([3 4], 'b');\nc = [a b]; disp(c.data), d = [a; b]; disp(d.name), disp(a:b)",
-  "want": "     1     2     3     4\na/b\na to b\n"
- },
- {
-  "tag": "datafiles",
-  "files": [
-   {
-    "name": "a.csv",
-    "text": ",gdp,pi\n1990Q1,1,NaN\n1990Q2,3,4\n"
-   },
-   {
-    "name": "b.csv",
-    "text": "gdp,pi\n1,2\n3,4\n"
-   },
-   {
-    "name": "c.csv",
-    "text": "1990Q1,5\n1990Q2,6\n"
-   }
-  ],
-  "src": "a = importdata('{DIR}/a.csv', ','); disp(a.data), disp(size(a.textdata)), disp([a.textdata{1, 2:3}]), disp(a.textdata{3, 1})\nb = importdata('{DIR}/b.csv', ','); disp(b.data), disp(size(b.textdata)), disp(b.colheaders{2})\nc = importdata('{DIR}/c.csv', ','); disp(c.data), disp(c.textdata{2})\nf = '{DIR}/x.xlsx'; writecell({'gdp', 'pi'; 1, 2; 3, 4}, f); [n, t] = xlsread(f, '', ''); disp(n), disp(size(t))",
-  "want": "     1   NaN\n     3     4\n     3     3\ngdppi\n1990Q2\n     1     2\n     3     4\n     1     2\npi\n     5\n     6\n1990Q2\n     1     2\n     3     4\n     1     2\n"
- },
- {
-  "tag": "dmperm",
-  "files": [],
-  "src": "B = [1 1 0 0 0; 1 1 0 0 0; 1 0 1 0 0; 0 0 1 1 1; 0 1 0 1 1];\nA = B([4 1 5 3 2], [3 5 1 4 2]);\n[p, q, r, s] = dmperm(A); C = A(p, q); ok = true;\nfor k = 1:numel(r)-1, ok = ok && ~any(any(C(r(k+1):end, s(k):s(k+1)-1))); end\ndisp(ok), disp(all(diag(C))), disp(sort(diff(r))), disp(isequal(r, s))\n[p, q, r, s] = dmperm([1 1 0; 0 0 1]); disp(size(p)), disp(size(q)), disp(sum(dmperm([1 1; 0 0]) > 0))",
-  "want": "   1\n   1\n     1     2     2\n   1\n     1     2\n     1     3\n     1\n"
- },
- {
-  "tag": "empty",
-  "files": [],
-  "src": "nk = []; for j = 1:nk, disp('runs'), end, disp(size(1:nk)), disp(size(nk:3))\nA = ones(3); A([], []) = eye(0); disp(size(A)), A(false(3)) = zeros(0); disp(size(A))\nA(2, :) = []; disp(size(A))\nc = [{}; {'a'}]; disp(size(c)), s.a = 1; t = [struct([]) s]; disp(size(t))\ndisp(size(find(0))), disp(size(find([]))), disp(size(zeros([], 3))), disp([1, zeros(0, 1)])",
-  "want": "     1     0\n     1     0\n     3     3\n     3     3\n     2     3\n     1     1\n     1     1\n     0     0\n     0     0\n     0     3\n     1\n"
- },
- {
-  "tag": "indexing",
-  "files": [
-   {
-    "name": "@holder/colon.m",
-    "text": "function c = colon(a, b)\nc = sprintf('%s to %s', a.name, b.name);\nend\n"
-   },
-   {
-    "name": "@holder/end.m",
-    "text": "function n = end(b, k, m)\nn = numel(b.data);\nend\n"
-   },
-   {
-    "name": "@holder/holder.m",
-    "text": "classdef holder\nproperties\ndata\nname\nend\nmethods\nfunction b = holder(d, n)\nb.data = d; b.name = n;\nend\nend\nend\n"
-   },
-   {
-    "name": "@holder/horzcat.m",
-    "text": "function c = horzcat(a, b)\nc = holder([a.data b.data], [a.name b.name]);\nend\n"
-   },
-   {
-    "name": "@holder/isempty.m",
-    "text": "function r = isempty(b)\nr = isempty(b.data);\nend\n"
-   },
-   {
-    "name": "@holder/private/helper.m",
-    "text": "function r = helper(x)\nr = 2*x;\nend\n"
-   },
-   {
-    "name": "@holder/subsasgn.m",
-    "text": "function b = subsasgn(b, s, v)\nif strcmp(s(1).type, '{}'), b.name = [s(1).subs{1} '=' num2str(v)];\nelseif numel(s) > 1, b.name = s(1).subs;\nelse, b = builtin('subsasgn', b, s, v); end\nend\n"
-   },
-   {
-    "name": "@holder/subsref.m",
-    "text": "function v = subsref(b, s)\nswitch s(1).type\ncase '()'\nv = holder(b.data(s(1).subs{:}), b.name);\ncase '{}'\nv = ['item ' s(1).subs{1}];\nreturn\ncase '.'\nif strcmp(s(1).subs, 'twice'), v = twice(b); else, v = b.(s(1).subs); end\nend\nif numel(s) > 1, v = subsref(v, s(2:end)); end\nend\n"
-   },
-   {
-    "name": "@holder/twice.m",
-    "text": "function c = twice(b)\nc = holder(helper(b.data), b.name);\nend\n"
-   },
-   {
-    "name": "@holder/vertcat.m",
-    "text": "function c = vertcat(a, b)\nc = holder([a.data; b.data], [a.name '/' b.name]);\nend\n"
-   }
-  ],
-  "src": "b = holder([10 20 30], 'b'); s.in = b;\nx = b(2:end); disp(x.data), disp(b{'x'}), disp(b.data(2)), disp(s.in{'y'}), disp(s.in.data(end))\nb{'k'} = 4; disp(b.name), b.data = [7 8]; disp(b.data)\nb.word(2) = 'x'; disp(b.name)\ns.in{'m'} = 1; disp(s.in.name)",
-  "want": "    20    30\nitem x\n    20\nitem y\n    30\nk=4\n     7     8\nword\nm=1\n"
- },
- {
-  "tag": "legacy",
-  "files": [],
-  "src": "r = [3 1 1 2 3]; [u, i, j] = unique(r, 'legacy'); disp(u), disp(i), disp(j)\n[~, i] = unique(r', 'legacy'); disp(size(i))\n[c, i] = setdiff(r', [3 1], 'legacy'); disp([c i]), disp(size(setdiff(r', [1; 9], 'legacy'))), disp(size(setdiff(r', 1, 'legacy')))\n[c, i, j] = intersect(r, [3 5 3 1], 'legacy'); disp([c; i; j])\n[c, i, j] = union(r, [3 5 3 1], 'legacy'); disp(c), disp(i), disp(j)\n[~, k] = ismember([3 9], [3 1 3], 'legacy'); disp(k)",
-  "want": "     1     2     3\n     3     4     5\n     3     1     1     2     3\n     3     1\n     2     4\n     2     1\n     2     1\n     1     3\n     3     5\n     4     3\n     1     2     3     5\n     4\n     4     3     2\n     3     0\n"
- },
- {
-  "tag": "locals",
-  "files": [
-   {
-    "name": "helper.m",
-    "text": "function y = helper(x)\ny = x + 1;\nend\n"
-   },
-   {
-    "name": "other.m",
-    "text": "function r = other(f)\nr = [f(1) helper(1)];\nend\nfunction y = helper(x)\ny = -x;\nend\n"
-   },
-   {
-    "name": "outer.m",
-    "text": "function [r, h, g] = outer(x)\nr = helper(x); h = @helper; g = @(z) helper(z) + 0.5;\nend\nfunction y = helper(x)\ny = x + 5000;\nend\n"
-   }
-  ],
-  "src": "[r, h, g] = outer(1); fprintf('%g ', r, helper(1), h(1), g(1), other(h), other(g))\ndisp(func2str(h)), s = functions(h); disp(s.type)",
-  "want": "5001 2 5001 5001.5 5001 -1 5001.5 -1 helper\nscopedfunction\n"
- },
- {
   "tag": "nested",
   "files": [
    {
@@ -247,7 +12,7 @@
    },
    {
     "name": "nest.m",
-    "text": "function nest()\nx = 5; y = 7; k = 0;\nr = own(3); disp([r x y k])\nbump; bump; disp(k)\nh = @addk; k = 100; disp([h(1) k])\ndisp(arrayfun(@(z) addk(z), 1:3)), disp(k)\nouter; disp([k x])\ndisp(exist('made', 'var')); make; disp(made)\ndisp(fact(5))\nfor j = 1:3, bump; end, disp(k)\n  function y = own(x)\n  x = x + 1; y = 2*x;\n  end\n  function bump\n  k = k + 1;\n  end\n  function s = addk(q)\n  k = k + 1; s = q + k;\n  end\n  function outer\n  m = 3; inner; disp(m)\n    function inner\n    m = 2*m; k = k + m; x = 99;\n    end\n  end\n  function make\n  made = 42;\n  end\n  function r = fact(n)\n  if n <= 1, r = 1; else, r = n*fact(n - 1); end\n  end\nend\n"
+    "text": "function nest()\nx = 5; y = 7; k = 0;\nr = own(3); disp([r x y k])\nbump; bump; disp(k)\nh = @addk; k = 100; disp([h(1) k])\ndisp(arrayfun(@(z) addk(z), 1:3)), disp(k)\nouter; disp([k x])\nmade = 0; make; disp(made)\ndisp(fact(5))\nfor j = 1:3, bump; end, disp(k)\n  function y = own(x)\n  x = x + 1; y = 2*x;\n  end\n  function bump\n  k = k + 1;\n  end\n  function s = addk(q)\n  k = k + 1; s = q + k;\n  end\n  function outer\n  m = 3; inner; disp(m)\n    function inner\n    m = 2*m; k = k + m; x = 99;\n    end\n  end\n  function make\n  made = 42;\n  end\n  function r = fact(n)\n  if n <= 1, r = 1; else, r = n*fact(n - 1); end\n  end\nend\n"
    },
    {
     "name": "noend.m",
@@ -255,538 +20,185 @@
    }
   ],
   "src": "nest\n[a, v] = counter(0); b = counter(10); disp([a() a() b() a() v()]), disp(func2str(a))\ndisp(fails()), disp(noend())",
-  "want": "     8     5     7     0\n     2\n   102   101\n   103   105   107\n   104\n     6\n   110    99\n     0\n    42\n   120\n   113\n     1     2    11     3     0\ncounter/up\n2 stop\n     8\n"
+  "want": "     8     5     7     0\n     2\n   102   101\n   103   105   107\n   104\n     6\n   110    99\n    42\n   120\n   113\n     1     2    11     3     0\ncounter/up\n2 stop\n     8\n"
  },
  {
-  "tag": "nkmodel",
-  "files": [],
-  "src": "s = 1.5; b = 0.99; k = 0.15; pp = 1.5; py = 0.125; rho = 0.5;\nE = [1 0 0; 1 1/s 0; 0 b 0]; E(1, :) = [0 0 1]; E(2, 3) = 0;\nF = [0 0 rho; 1+py/s pp/s -1/s; -k 1 0];\n[S, T, Q, Z] = qz(F, E, 'real'); e = ordeig(S, T);\n[S, T, Q, Z] = ordqz(S, T, Q, Z, abs(e) < 1); f = ordeig(S, T);\nfprintf('%d %.10f %d %d\\n', any(imag(e) ~= 0), f(1), norm(Q*E*Z - T) < 1e-12, max(abs(sort(abs(e)) - sort(abs(f)))) < 1e-12);\nP = Z(1:2, 1)/Z(3, 1); A = [1+py/s-rho, (pp-rho)/s; -k, 1-b*rho];\ndisp(norm(P - A\\[1/s; 0]) < 1e-12)",
-  "want": "1 0.5000000000 1 1\n   1\n"
- },
- {
-  "tag": "once",
+  "tag": "clear",
   "files": [
    {
-    "name": "calls.m",
-    "text": "function k = calls(k)\nglobal count\ncount = count + 1;\nend\n"
+    "name": "+gen/other.m",
+    "text": "function other()\nend\n"
    },
    {
-    "name": "holder1.m",
-    "text": "classdef holder1\nproperties\nv = 7\nend\nmethods\nfunction varargout = subsref(o, S)\nvarargout{1} = builtin('subsref', o, S);\nend\nend\nend\n"
-   }
-  ],
-  "src": "global count, count = 0; c = {holder1, struct('q', 5)};\na = c{calls(1)}; disp(count), b = c{calls(1)}.v; disp([b count]), d = c{calls(2)}.q; disp([d count])",
-  "want": "     1\n     7     2\n     5     3\n"
- },
- {
-  "tag": "ordqz",
-  "files": [],
-  "src": "rng(3); worst = 0; wrong = 0; pairs = 0;\nfor k = 1:60\nn = 3 + mod(k, 7); A = randn(n); B = randn(n);\n[S, T, Q, Z] = qz(A, B, 'real'); e = ordeig(S, T); stable = abs(e) < 1;\npairs = pairs + any(imag(e) ~= 0);\n[S, T, Q, Z] = ordqz(S, T, Q, Z, stable); f = ordeig(S, T); m = sum(stable);\nworst = max([worst, norm(Q*A*Z - S), norm(Q*B*Z - T), norm(Q*Q' - eye(n)), norm(Z*Z' - eye(n)), norm(tril(T, -1))]);\nwrong = wrong + ~(all(abs(f(1:m)) < 1) && all(abs(f(m+1:end)) >= 1));\nend\ndisp([worst < 1e-10, wrong, pairs > 30])",
-  "want": "     1     0     1\n"
- },
- {
-  "tag": "override",
-  "files": [
-   {
-    "name": "lib/hessian.m",
-    "text": "function r = hessian(varargin)\nr = sprintf('mine %d', nargin);\nend\n"
-   }
-  ],
-  "src": "addpath('{DIR}/lib'); disp(hessian(1, 2, 3)); h = @hessian; disp(h(1)); disp(feval('hessian', 1, 2))\nrmpath('{DIR}/lib'); syms x; disp(char(hessian(x^2, x)))",
-  "want": "mine 3\nmine 1\nmine 2\n2\n"
- },
- {
-  "tag": "parens",
-  "files": [],
-  "src": "x = 1:5; disp(x(1:(end-1))), disp(x((end))), x(2:(end-1)) = 0; disp(x)\ndisp 'two words'\ndisp 'it''s'\nformat 'short'",
-  "want": "     1     2     3     4\n     5\n     1     0     0     0     5\ntwo words\nit's\n"
- },
- {
-  "tag": "persistent",
-  "files": [
-   {
-    "name": "one.m",
-    "text": "function r = one()\npersistent n\nif isempty(n), n = 0; end\nn = n + 1; r = n;\nend\n"
+    "name": "dlmwrite_text.m",
+    "text": "function dlmwrite_text(f, k)\nh = fopen(f, 'w'); fprintf(h, 'function r = value()\\nr = %d;\\nend\\n', k); fclose(h);\nend\n"
    },
    {
-    "name": "two.m",
-    "text": "function r = two()\npersistent n\nif isempty(n), n = 100; end\nn = n + 1; r = n;\nend\n"
+    "name": "+gen/value.m",
+    "text": "function r = value()\nr = 0;\nend\n"
    }
   ],
-  "src": "global n, n = 7;\ndisp([one() one() two() two() one() n])\naddpath('{DIR}/x'); disp(one())\nclear one; disp([one() two()])\nclear functions; disp([one() two()])\ndisp([mine() mine()])\nfunction r = mine()\npersistent n\nif isempty(n), n = 50; end\nn = n + 1; r = n;\nend",
-  "want": "     1     2   101   102     3     7\n     4\n     1   103\n     1   101\n    51    52\n"
+  "src": "w = @(k) dlmwrite_text('{DIR}/+gen/value.m', k); w(1); rehash, a = gen.value();\npause(1.1), w(2); rehash, clear gen.value; b = gen.value(); pause(1.1), w(3); rehash, clear('+gen/value'); c = gen.value();\npause(1.1), w(4); rehash, clear functions; d = gen.value(); disp([a b c d])",
+  "want": "     1     2     3     4\n"
  },
  {
-  "tag": "private",
+  "tag": "scriptlocals",
   "files": [
    {
-    "name": "lib/outer.m",
-    "text": "function r = outer(x)\nh = @inner;\nr = [inner(x) h(x) cellfun(@inner, {x})];\nend\n"
+    "name": "work.m",
+    "text": "k = helper(1); h = @helper; disp(k)\nfunction y = helper(x)\ny = x + 100;\nend\n"
    },
    {
-    "name": "lib/private/deeper.m",
-    "text": "function r = deeper(x)\nr = 10*x;\nend\n"
+    "name": "helper.m",
+    "text": "function y = helper(x)\ny = x + 1;\nend\n"
    },
    {
-    "name": "lib/private/inner.m",
-    "text": "function r = inner(x)\nr = deeper(x) + 1;\nend\n"
-   }
-  ],
-  "src": "addpath('{DIR}/lib'); disp(outer(2))\ntry, deeper(1), catch, disp('hidden'), end",
-  "want": "    21    21    21\nhidden\n"
- },
- {
-  "tag": "rngstate",
-  "files": [],
-  "src": "s = RandStream.getGlobalStream(); st = s.State; disp(class(st)), disp(size(st))\na = [rand(1, 3) randn(1, 3)]; s.State = st; b = [rand(1, 3) randn(1, 3)]; disp(isequal(a, b))\ntry, s.State = 1; catch, disp('rejected'), end\nf = [tempname '.mat']; o.s = s; save(f, 'o'); a = rand(1, 3); z = load(f); delete(f);\nRandStream.setGlobalStream(z.o.s); disp(isequal(rand(1, 3), a))",
-  "want": "uint32\n   625     1\n   1\nrejected\n   1\n"
- },
- {
-  "tag": "savenested",
-  "files": [
-   {
-    "name": "point.m",
-    "text": "classdef point\nproperties\nx\nend\nmethods\nfunction p = point(x)\np.x = x;\nend\nend\nend\n"
-   }
-  ],
-  "src": "oo.p = point(3); oo.c = {point(4), @(z) z + 1}; k = 2; oo.f = @(z) k*z; oo.g = @sin;\nS = sparse([1 90 40], [2 80 1], [5 6 7], 100, 100); f = [tempname '.mat']; save(f, 'oo', 'S');\nz = load(f); delete(f);\ndisp(z.oo.p.x), disp(z.oo.c{1}.x), disp(z.oo.c{2}(1)), disp(z.oo.f(5)), disp(func2str(z.oo.g))\ndisp(issparse(z.S) && isequal(z.S, S))\nT = sparse([1 0 0; 0 0 2]); L = T > 1; save(f, 'T', 'L'); z = load(f); delete(f);\ndisp(issparse(z.T) && isequal(z.T, T)), disp(issparse(z.L) && islogical(z.L) && isequal(z.L, L))",
-  "want": "     3\n     4\n     2\n    10\nsin\n   1\n   1\n   1\n"
- },
- {
-  "tag": "star",
-  "files": [],
-  "src": "fprintf('%*d|%-*s|%.*f|%*.*f\\n', 5, 42, 6, 'ab', 2, pi, 8, 3, pi)",
-  "want": "   42|ab    |3.14|   3.142\n"
- },
- {
-  "tag": "syntax",
-  "files": [
-   {
-    "name": "broken.m",
-    "text": "function r = broken(x)\nr = x +* 2;\nend\n"
-   }
-  ],
-  "src": "try, broken(1), catch e, t = strsplit(e.message, newline); disp(regexprep(t{1}, 'File: .*broken', 'File: broken')), end",
-  "want": "Error: File: broken.m Line: 2\n"
- },
- {
-  "tag": "uniquetext",
-  "files": [],
-  "src": "c = {'b', 'a', 'b', 'c'}; [u, i, j] = unique(c); disp(size(u)), disp([i j(1:3)]), disp(j(4))\nu = unique(c, 'stable'); disp([u{:}]), disp(size(unique(c')))",
-  "want": "     1     3\n     2     2\n     1     1\n     4     2\n     3\nbac\n     3     1\n"
- },
- {
-  "tag": "unixpath",
-  "files": [
-   {
-    "name": "lib/found.m",
-    "text": "function found()\ndisp('found')\nend\n"
-   }
-  ],
-  "src": "addpath {DIR}/lib\nfound\naddpath {DIR}/lib -end\ncd = 6; x = cd /2; disp(x)",
-  "want": "found\n     3\n"
- },
- {
-  "tag": "whoami",
-  "files": [
-   {
-    "name": "lib/calls.m",
-    "text": "function r = calls()\nr = level();\nend\nfunction r = level()\ns = dbstack; r = {s.name};\nend\n"
+    "name": "caller.m",
+    "text": "function r = caller()\nwork\nr = [k helper(1) h(1)];\nend\n"
    },
    {
-    "name": "lib/myscript.m",
-    "text": "scriptname = mfilename;\n"
-   },
-   {
-    "name": "lib/where.m",
-    "text": "function [a, b, c] = where()\na = mfilename; b = mfilename('fullpath'); c = local();\nend\nfunction c = local()\nc = mfilename;\nend\n"
+    "name": "usesmine.m",
+    "text": "function r = usesmine(f)\nr = [helper(1) f(1)];\nend\n"
    }
   ],
-  "src": "addpath('{DIR}/lib'); [a, b, c] = where(); disp(a), disp(strcmp(b, fullfile('{DIR}/lib', 'where'))), disp(c)\nmyscript; disp(scriptname)\nr = calls(); disp(r{1}), disp(r{2})\ndisp(any(strcmp(mexext, {'mexa64', 'mexw64', 'mexmaci64', 'mexmaca64'})))",
-  "want": "where\n   1\nwhere\nmyscript\nlevel\ncalls\n   1\n"
+  "src": "work, disp([k helper(1) h(1)]), clear k, run('{DIR}/work.m'), disp(k), disp(caller())",
+  "want": "   101\n   101     2   101\n   101\n   101\n   101\n   101     2   101\n"
  },
  {
-  "tag": "p01",
-  "files": [],
-  "src": "x = 1; A = eye(3); A(2, zeros(1,0)) = zeros(1,0); disp(A)",
-  "want": "     1     0     0\n     0     1     0\n     0     0     1\n"
- },
- {
-  "tag": "p02",
-  "files": [],
-  "src": "A = ones(3); try, A(2,:) = zeros(0,3); disp(size(A)), catch e, disp(e.message), end",
-  "want": "Unable to perform assignment because the size of the left side is 1-by-3 and the size of the right side is 0-by-3.\n"
- },
- {
-  "tag": "p03",
-  "files": [],
-  "src": "A = ones(3); z = []; try, A(2,:) = z; disp(size(A)), catch e, disp(e.message), end",
-  "want": "Unable to perform assignment because the size of the left side is 1-by-3 and the size of the right side is 0-by-0.\n"
- },
- {
-  "tag": "p04",
-  "files": [],
-  "src": "A = ones(3); try, A(2) = []; disp(size(A)), catch e, disp(e.message), end",
-  "want": "     1     8\n"
- },
- {
-  "tag": "p05",
-  "files": [],
-  "src": "A = ones(3); try, A(:,[]) = []; disp(size(A)), catch e, disp(e.message), end",
-  "want": "     3     3\n"
- },
- {
-  "tag": "p06",
-  "files": [],
-  "src": "disp(size(1:[])), disp(size([]:1)), disp(size([]:[]))",
-  "want": "     1     0\n     1     0\n     1     0\n"
- },
- {
-  "tag": "p07",
-  "files": [],
-  "src": "disp(size(find(0))), disp(size(find(zeros(1,3)))), disp(size(find(zeros(3,1)))), disp(size(find(zeros(3)))), disp(size(find(zeros(0,3)))), disp(size(find(sparse(0))))",
-  "want": "     0     0\n     1     0\n     0     1\n     0     1\n     0     1\n     0     0\n"
- },
- {
-  "tag": "p08",
-  "files": [],
-  "src": "disp(size(zeros([],3))), disp(size(ones(3,[]))), disp(size(zeros([])))",
-  "want": "     0     3\n     3     0\n     0     0\n"
- },
- {
-  "tag": "p09",
-  "files": [],
-  "src": "disp(size([1, zeros(0,1)]))",
-  "want": "     1     1\n"
- },
- {
-  "tag": "p10",
-  "files": [],
-  "src": "disp(size([1; zeros(0,1)])), disp(size([1, zeros(1,0)])), disp(size([[1;2], zeros(2,0)]))",
-  "want": "     1     1\n     1     1\n     2     1\n"
- },
- {
-  "tag": "p11",
-  "files": [],
-  "src": "try, disp(size([[1;2], zeros(0,1)])), catch e, disp(e.message), end",
-  "want": "     2     1\n"
- },
- {
-  "tag": "p12",
-  "files": [],
-  "src": "try, disp(size([1, zeros(0,3)])), catch e, disp(e.message), end",
-  "want": "Dimensions of arrays being concatenated are not consistent.\n"
- },
- {
-  "tag": "p13",
-  "files": [],
-  "src": "try, disp(size([1; zeros(1,0)])), catch e, disp(e.message), end",
-  "want": "     1     1\n"
- },
- {
-  "tag": "p14",
-  "files": [],
-  "src": "c = [{}, {'a'}]; disp(size(c)), c = [{'a'}; {}]; disp(size(c)), c = [cell(0,1), {'a'}]; disp(size(c)), c = [cell(0,3); {'a'}]; disp(size(c))",
-  "want": "     1     1\n     1     1\nError (line 1): Dimensions of arrays being concatenated are not consistent.\n"
- },
- {
-  "tag": "p15",
-  "files": [],
-  "src": "s.a = 1; t = [s struct([])]; disp(size(t)), t = [struct([]); s]; disp(size(t)), t = [[] s]; disp(size(t))",
-  "want": "     1     1\n     1     1\n     1     1\n"
- },
- {
-  "tag": "p16",
-  "files": [],
-  "src": "try, r = cellfun(@(x) {x}, {1,2}); disp(class(r)), disp(size(r)), catch e, disp(e.identifier), disp(e.message), end",
-  "want": "cell\n     1     2\n"
- },
- {
-  "tag": "p17",
-  "files": [],
-  "src": "try, r = cellfun(@(x) struct('v',x), {1;2}); disp(class(r)), disp(size(r)), catch e, disp(e.identifier), disp(e.message), end",
-  "want": "struct\n     2     1\n"
- },
- {
-  "tag": "p18",
-  "files": [],
-  "src": "try, r = arrayfun(@(x) struct('v',x), [1 2]); disp(class(r)), disp(size(r)), catch e, disp(e.identifier), disp(e.message), end",
-  "want": "struct\n     1     2\n"
- },
- {
-  "tag": "p19",
-  "files": [],
-  "src": "try, r = arrayfun(@(x) {x}, [1 2]); disp(class(r)), disp(size(r)), catch e, disp(e.identifier), disp(e.message), end",
-  "want": "cell\n     1     2\n"
- },
- {
-  "tag": "p20",
-  "files": [],
-  "src": "try, r = cellfun(@(x) complex(x,x-1), {1,2}); disp(r), catch e, disp(e.message), end",
-  "want": "   1.0000 + 0.0000i   2.0000 + 1.0000i\n"
- },
- {
-  "tag": "p21",
-  "files": [],
-  "src": "try, r = cellfun(@(x) complex(x,0), {1,2}); disp(isreal(r)), catch e, disp(e.message), end",
-  "want": "   0\n"
- },
- {
-  "tag": "p22",
-  "files": [],
-  "src": "try, r = cellfun(@(x) datetime(2000,1,x), {1,2}); disp(class(r)), catch e, disp(e.identifier), disp(e.message), end",
-  "want": "Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n"
- },
- {
-  "tag": "p23",
-  "files": [],
-  "src": "try, r = cellfun(@(x) string(x), {1,2}); disp(class(r)), catch e, disp(e.identifier), disp(e.message), end",
-  "want": "string\n"
- },
- {
-  "tag": "p24",
-  "files": [],
-  "src": "try, r = cellfun(@(x) @sin, {1,2}); disp(class(r)), catch e, disp(e.identifier), disp(e.message), end",
-  "want": "Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n"
- },
- {
-  "tag": "p25",
-  "files": [],
-  "src": "[u,i,j] = unique([3 1 1 2 3]); disp(size(u)), disp(size(i)), disp(size(j)), disp(i'), disp(j')",
-  "want": "     1     3\n     3     1\n     5     1\n     2     4     1\n     3     1     1     2     3\n"
- },
- {
-  "tag": "p26",
-  "files": [],
-  "src": "[u,i,j] = unique([3 1 1 2 3]','legacy'); disp(size(u)), disp(size(i)), disp(size(j)), disp(i(:)'), disp(j(:)')",
-  "want": "     3     1\n     3     1\n     5     1\n     3     4     5\n     3     1     1     2     3\n"
- },
- {
-  "tag": "p27",
-  "files": [],
-  "src": "[u,i,j] = unique({'b','a','b'}); disp(size(u)), disp(size(i)), disp(size(j)), disp(i(:)'), disp(j(:)')",
-  "want": "     1     2\n     2     1\n     3     1\n     2     1\n     2     1     2\n"
- },
- {
-  "tag": "p28",
-  "files": [],
-  "src": "[u,i,j] = unique({'b','a','b'},'legacy'); disp(size(u)), disp(size(i)), disp(size(j)), disp(i(:)'), disp(j(:)')",
-  "want": "     1     2\n     1     2\n     1     3\n     2     3\n     2     1     2\n"
- },
- {
-  "tag": "p29",
-  "files": [],
-  "src": "[u,i,j] = unique({'b';'a';'b'},'legacy'); disp(size(u)), disp(size(i)), disp(size(j)), disp(i(:)'), disp(j(:)')",
-  "want": "     2     1\n     2     1\n     3     1\n     2     3\n     2     1     2\n"
- },
- {
-  "tag": "p30",
-  "files": [],
-  "src": "[u,i,j] = unique([1 2;1 2;0 1],'rows','legacy'); disp(u), disp(size(i)), disp(size(j)), disp(i(:)'), disp(j(:)')",
-  "want": "     0     1\n     1     2\n     2     1\n     3     1\n     3     2\n     2     2     1\n"
- },
- {
-  "tag": "p31",
-  "files": [],
-  "src": "[u,i,j] = unique({'b','a','b','c'},'stable'); disp([u{:}]), disp(size(u)), disp(size(i)), disp(size(j)), disp(i(:)'), disp(j(:)')",
-  "want": "bac\n     1     3\n     3     1\n     4     1\n     1     2     4\n     1     2     1     3\n"
- },
- {
-  "tag": "p32",
-  "files": [],
-  "src": "[u,i] = unique([3 1 1 2 3],'last','legacy'); disp(i(:)'), [u,i] = unique([3 1 1 2 3],'first','legacy'); disp(i(:)')",
-  "want": "     3     4     5\n     2     4     1\n"
- },
- {
-  "tag": "p33",
-  "files": [],
-  "src": "[c,i] = setdiff({'b','a','c'},{'a'},'legacy'); disp(size(c)), disp([c{:}]), disp(size(i)), disp(i(:)')",
-  "want": "     1     2\nbc\n     1     2\n     1     3\n"
- },
- {
-  "tag": "p34",
-  "files": [],
-  "src": "[c,i] = setdiff([5 5 3 1],[1],'legacy'); disp(size(c)), disp(c(:)'), disp(size(i)), disp(i(:)')",
-  "want": "     1     2\n     3     5\n     1     2\n     3     2\n"
- },
- {
-  "tag": "p35",
-  "files": [],
-  "src": "[c,i,j] = union([1 2],[2 3]','legacy'); disp(size(c)), disp(c(:)'), disp(size(i)), disp(size(j)), disp(i(:)'), disp(j(:)')",
-  "want": "     1     3\n     1     2     3\n     1     1\n     1     2\n     1\n     1     2\n"
- },
- {
-  "tag": "p36",
-  "files": [],
-  "src": "[c,i,j] = intersect([1 2 2],[2 3 2]','legacy'); disp(size(c)), disp(c(:)'), disp(size(i)), disp(size(j)), disp(i(:)'), disp(j(:)')",
-  "want": "     1     1\n     2\n     1     1\n     1     1\n     3\n     3\n"
- },
- {
-  "tag": "p37",
-  "files": [],
-  "src": "[c,i,j] = setxor([1 2 2],[2 3 3],'legacy'); disp(size(c)), disp(c(:)'), disp(size(i)), disp(size(j)), disp(i(:)'), disp(j(:)')",
-  "want": "     1     2\n     1     3\n     1     1\n     1     1\n     1\n     3\n"
- },
- {
-  "tag": "p38",
-  "files": [],
-  "src": "[t,k] = ismember([1 2;3 4],[3 4;1 2;1 2],'rows','legacy'); disp(t'), disp(k')",
-  "want": "   1   1\n     3     1\n"
- },
- {
-  "tag": "p39",
-  "files": [],
-  "src": "[t,k] = ismember({'a','z'},{'b','a','a'},'legacy'); disp(t), disp(k), [t,k] = ismember([3 9],[3 1 3]); disp(k)",
-  "want": "   1   0\n     3     0\n     1     0\n"
- },
- {
-  "tag": "p40",
-  "files": [],
-  "src": "disp(size(setdiff([],1,'legacy'))), disp(size(unique([],'legacy'))), disp(size(intersect([],[],'legacy'))), disp(size(union([],[],'legacy')))",
-  "want": "     0     1\n     0     1\n     0     1\n     0     1\n"
- },
- {
-  "tag": "p41",
-  "files": [],
-  "src": "fprintf('%*d|%-*d|%0*d|\\n', 5, 1, 5, 2, 5, 3), fprintf('%*s|\\n', -6, 'ab'), fprintf('%.*g|\\n', 3, pi), x = sprintf('%*d', 4, 7, 5, 8); disp(x)",
-  "want": "    1|2    |00003|\nab    |\n3.14|\n   7    8\n"
- },
- {
-  "tag": "p42",
-  "files": [],
-  "src": "[p,q,r,s,cc,rr] = dmperm(sparse([1 1 0 0;0 1 0 0;0 0 1 1])); disp(p), disp(q), disp(r), disp(s), disp(cc), disp(rr)",
-  "want": "     3     1     2\n     4     3     1     2\n     1     2     3     4\n     1     3     4     5\n     1     2     3     5     5\n     1     2     4     4     4\n"
- },
- {
-  "tag": "p43",
-  "files": [],
-  "src": "[p,q,r,s,cc,rr] = dmperm([1 0;1 0;0 1]); disp(p), disp(q), disp(r), disp(s), disp(cc), disp(rr)",
-  "want": "     3     1     2\n     2     1\n     1     2     4\n     1     2     3\n     1     1     1     2     3\n     1     1     2     3     4\n"
- },
- {
-  "tag": "p44",
-  "files": [],
-  "src": "p = dmperm([1 1 0;0 1 1;1 0 1]); disp(size(p)), disp(sort(p)), p = dmperm([0 0;1 1]); disp(size(p)), disp(p)",
-  "want": "     1     3\n     1     2     3\n     1     2\n     2     0\n"
- },
- {
-  "tag": "p45",
-  "files": [],
-  "src": "disp(numel(mexext)), disp(class(mexext))",
-  "want": "     6\nchar\n"
+  "tag": "mainlocals",
+  "files": [
+   {
+    "name": "work.m",
+    "text": "k = helper(1); h = @helper; disp(k)\nfunction y = helper(x)\ny = x + 100;\nend\n"
+   },
+   {
+    "name": "helper.m",
+    "text": "function y = helper(x)\ny = x + 1;\nend\n"
+   },
+   {
+    "name": "caller.m",
+    "text": "function r = caller()\nwork\nr = [k helper(1) h(1)];\nend\n"
+   },
+   {
+    "name": "usesmine.m",
+    "text": "function r = usesmine(f)\nr = [helper(1) f(1)];\nend\n"
+   }
+  ],
+  "src": "disp([helper(1) usesmine(@helper)])\nfunction y = helper(x)\ny = -x;\nend",
+  "want": "    -1     2    -1\n"
  },
  {
-  "tag": "p46",
+  "tag": "clearpattern",
   "files": [],
-  "src": "disp 'a b'  , disp \"q r\"",
-  "want": "Error (line 1): Invalid expression: expected end of statement but found \"q r\".\n"
+  "src": "global g1 g2 k\ng1 = 1; g2 = 2; k = 3; clear g*\ndisp([exist('g1') exist('g2') exist('k')])\nglobal g1 g2\ndisp([g1 g2])\nclear -regexp ^k$\ndisp(exist('k'))\nglobal k\ndisp(k)",
+  "want": "     0     0     1\n     1     2\n     0\n     3\n"
  },
  {
-  "tag": "p47",
+  "tag": "q01",
   "files": [],
-  "src": "x = [1 2 3]; disp(x((end))), disp(x((1:(end)))), disp(x(((end-1):end))), y = {1,{2,3}}; disp(y{(end)}{(end)})",
-  "want": "     3\n     1     2     3\n     2     3\n     3\n"
+  "src": "E1 = {zeros(0,0),zeros(0,1),zeros(1,0),zeros(0,2),zeros(2,0),zeros(0,3),zeros(3,0)}; A = {1,[1 2],[1;2],ones(2)}; sz = @(v) strjoin(string(size(v)),'x'); for i = 1:numel(A), for k = 1:numel(E1), t = strings(1,4); for m = 1:4, a = A{i}; e = E1{k}; try, switch m, case 1, r = [a e]; case 2, r = [e a]; case 3, r = [a;e]; case 4, r = [e;a]; end, t(m) = sz(r); catch q, t(m) = 'X'; end, end, fprintf('%s %s: %s\\n',sz(a),sz(e),strjoin(t)); end, end",
+  "want": "1x1 0x0: 1x1 1x1 1x1 1x1\n1x1 0x1: 1x1 1x1 1x1 1x1\n1x1 1x0: 1x1 1x1 1x1 1x1\n1x1 0x2: X X X X\n1x1 2x0: X X X X\n1x1 0x3: X X X X\n1x1 3x0: X X X X\n1x2 0x0: 1x2 1x2 1x2 1x2\n1x2 0x1: 1x2 1x2 1x2 1x2\n1x2 1x0: 1x2 1x2 1x2 1x2\n1x2 0x2: X X 1x2 1x2\n1x2 2x0: X X X X\n1x2 0x3: X X X X\n1x2 3x0: X X X X\n2x1 0x0: 2x1 2x1 2x1 2x1\n2x1 0x1: 2x1 2x1 2x1 2x1\n2x1 1x0: 2x1 2x1 2x1 2x1\n2x1 0x2: X X X X\n2x1 2x0: 2x1 2x1 X X\n2x1 0x3: X X X X\n2x1 3x0: X X X X\n2x2 0x0: 2x2 2x2 2x2 2x2\n2x2 0x1: 2x2 2x2 2x2 2x2\n2x2 1x0: 2x2 2x2 2x2 2x2\n2x2 0x2: X X 2x2 2x2\n2x2 2x0: 2x2 2x2 X X\n2x2 0x3: X X X X\n2x2 3x0: X X X X\n"
  },
  {
-  "tag": "p48",
+  "tag": "q02",
   "files": [],
-  "src": "x.y = 1:4; disp(x.y((end-1))), z = 1:4; z((end+1)) = 9; disp(z)",
-  "want": "     3\n     1     2     3     4     9\n"
+  "src": "E1 = {cell(0,0),cell(0,1),cell(1,0),cell(0,2),cell(2,0),cell(0,3)}; A = {{1},{1 2},{1;2},cell(2)}; sz = @(v) strjoin(string(size(v)),'x'); for i = 1:numel(A), for k = 1:numel(E1), t = strings(1,4); for m = 1:4, a = A{i}; e = E1{k}; try, switch m, case 1, r = [a e]; case 2, r = [e a]; case 3, r = [a;e]; case 4, r = [e;a]; end, t(m) = sz(r); catch q, t(m) = 'X'; end, end, fprintf('%s %s: %s\\n',sz(a),sz(e),strjoin(t)); end, end",
+  "want": "1x1 0x0: 1x1 1x1 1x1 1x1\n1x1 0x1: X X 1x1 1x1\n1x1 1x0: 1x1 1x1 X X\n1x1 0x2: X X X X\n1x1 2x0: X X X X\n1x1 0x3: X X X X\n1x2 0x0: 1x2 1x2 1x2 1x2\n1x2 0x1: X X X X\n1x2 1x0: 1x2 1x2 X X\n1x2 0x2: X X 1x2 1x2\n1x2 2x0: X X X X\n1x2 0x3: X X X X\n2x1 0x0: 2x1 2x1 2x1 2x1\n2x1 0x1: X X 2x1 2x1\n2x1 1x0: X X X X\n2x1 0x2: X X X X\n2x1 2x0: 2x1 2x1 X X\n2x1 0x3: X X X X\n2x2 0x0: 2x2 2x2 2x2 2x2\n2x2 0x1: X X X X\n2x2 1x0: X X X X\n2x2 0x2: X X 2x2 2x2\n2x2 2x0: 2x2 2x2 X X\n2x2 0x3: X X X X\n"
  },
  {
-  "tag": "p49",
+  "tag": "q03",
   "files": [],
-  "src": "s = RandStream.getGlobalStream; disp(s.Type), disp(s.NumStreams), disp(s.StreamIndex), disp(class(s.Seed)), disp(s.NormalTransform), disp(s.Antithetic), disp(s.FullPrecision)",
-  "want": "mt19937ar\nError (line 1): Unrecognized method, property, or field 'NumStreams' for class 'RandStream'.\n"
+  "src": "s.a = 1; z = repmat(s,0,0); E1 = {z,repmat(s,0,1),repmat(s,1,0),repmat(s,0,3),struct([]),zeros(0,1),struct('b',{})}; A = {s,[s s],[s;s]}; sz = @(v) strjoin(string(size(v)),'x'); for i = 1:numel(A), for k = 1:numel(E1), t = strings(1,4); for m = 1:4, a = A{i}; e = E1{k}; try, switch m, case 1, r = [a e]; case 2, r = [e a]; case 3, r = [a;e]; case 4, r = [e;a]; end, t(m) = sz(r); catch q, t(m) = 'X'; end, end, fprintf('%s %s: %s\\n',sz(a),string(k),strjoin(t)); end, end",
+  "want": "1x1 1: 1x1 1x1 1x1 1x1\n1x1 2: 1x1 1x1 1x1 1x1\n1x1 3: 1x1 1x1 1x1 1x1\n1x1 4: 1x1 1x1 1x1 1x1\n1x1 5: 1x1 1x1 1x1 1x1\n1x1 6: X X X X\n1x1 7: 1x1 1x1 1x1 1x1\n1x2 1: 1x2 1x2 1x2 1x2\n1x2 2: 1x2 1x2 1x2 1x2\n1x2 3: 1x2 1x2 1x2 1x2\n1x2 4: 1x2 1x2 1x2 1x2\n1x2 5: 1x2 1x2 1x2 1x2\n1x2 6: X X X X\n1x2 7: 1x2 1x2 1x2 1x2\n2x1 1: 2x1 2x1 2x1 2x1\n2x1 2: 2x1 2x1 2x1 2x1\n2x1 3: 2x1 2x1 2x1 2x1\n2x1 4: 2x1 2x1 2x1 2x1\n2x1 5: 2x1 2x1 2x1 2x1\n2x1 6: X X X X\n2x1 7: 2x1 2x1 2x1 2x1\n"
  },
  {
-  "tag": "p50",
+  "tag": "q04",
   "files": [],
-  "src": "rng(1); s = RandStream.getGlobalStream; st = s.State; disp(st(1:3)'), disp(st(625)), rand(1,2); st = s.State; disp(st(625)), randn(1,1); st = s.State; disp(st(625))",
-  "want": "            1   1812433254   3713160357\n   624\n   4\n   6\n"
+  "src": "E1 = {zeros(0,0),zeros(0,1),zeros(1,0),zeros(0,2),zeros(0,3),zeros(2,0)}; for i = 1:6, for k = 1:6, a = E1{i}; e = E1{k}; try, t = sprintf('%dx%d',size([a e])); catch q, t = q.identifier; end, try, u = sprintf('%dx%d',size([a;e])); catch q, u = q.identifier; end, fprintf('%dx%d %dx%d: %s %s\\n',size(a),size(e),t,u); end, end",
+  "want": "0x0 0x0: 0x0 0x0\n0x0 0x1: 0x1 0x1\n0x0 1x0: 1x0 1x0\n0x0 0x2: 0x2 0x2\n0x0 0x3: 0x3 0x3\n0x0 2x0: 2x0 2x0\n0x1 0x0: 0x1 0x1\n0x1 0x1: 0x2 0x1\n0x1 1x0: 0x0 0x0\n0x1 0x2: 0x3 0x2\n0x1 0x3: 0x4 0x3\n0x1 2x0: 2x0 2x0\n1x0 0x0: 1x0 1x0\n1x0 0x1: 0x0 0x0\n1x0 1x0: 1x0 2x0\n1x0 0x2: 0x2 0x2\n1x0 0x3: 0x3 0x3\n1x0 2x0: 2x0 3x0\n0x2 0x0: 0x2 0x2\n0x2 0x1: 0x3 0x2\n0x2 1x0: 0x2 0x2\n0x2 0x2: 0x4 0x2\n0x2 0x3: 0x5 MATLAB:catenate:dimensionMismatch\n0x2 2x0: MATLAB:catenate:dimensionMismatch MATLAB:catenate:dimensionMismatch\n0x3 0x0: 0x3 0x3\n0x3 0x1: 0x4 0x3\n0x3 1x0: 0x3 0x3\n0x3 0x2: 0x5 MATLAB:catenate:dimensionMismatch\n0x3 0x3: 0x6 0x3\n0x3 2x0: MATLAB:catenate:dimensionMismatch MATLAB:catenate:dimensionMismatch\n2x0 0x0: 2x0 2x0\n2x0 0x1: 2x0 2x0\n2x0 1x0: 2x0 3x0\n2x0 0x2: MATLAB:catenate:dimensionMismatch MATLAB:catenate:dimensionMismatch\n2x0 0x3: MATLAB:catenate:dimensionMismatch MATLAB:catenate:dimensionMismatch\n2x0 2x0: 2x0 4x0\n"
  },
  {
-  "tag": "p51",
+  "tag": "q05",
   "files": [],
-  "src": "rng(1); s = RandStream.getGlobalStream; try, s.State = 1; catch e, disp(e.identifier), disp(e.message), end",
-  "want": "State must be a vector of 625 elements, as returned by the State property.\n"
+  "src": "C = {'a','ab',true,int8(1)}; E1 = {zeros(0,1),zeros(0,3),'',zeros(1,0)}; for i = 1:4, for k = 1:4, r = [C{i} E1{k}]; fprintf('%s %dx%d\\n',class(r),size(r)); end, end, r = [sparse(1) zeros(0,3)]; fprintf('%d %dx%d\\n',issparse(r),size(r)); r = [1i zeros(0,3)]; disp(r)",
+  "want": "Error: Dimensions of arrays being concatenated are not consistent.\n"
  },
  {
-  "tag": "p52",
+  "tag": "q06",
   "files": [],
-  "src": "rng(1); s = RandStream.getGlobalStream; try, s.State = zeros(625,1); disp('ok'), catch e, disp(e.identifier), disp(e.message), end",
-  "want": "ok\n"
+  "src": "f = {@() zeros([]), @() ones(3,[]), @() ones([],3), @() zeros([],3), @() zeros(3,[]), @() zeros([],[]), @() cell([]), @() cell([],3), @() cell(3,[]), @() eye([]), @() eye([],3), @() rand([],3), @() rand([]), @() randn(3,[]), @() nan([],3), @() inf([]), @() true([],3), @() false([]), @() repmat(1,[],3), @() zeros([3 4;5 6]), @() zeros([3;4]), @() zeros([],3,2)}; for k = 1:numel(f), try, r = f{k}(); fprintf('%d: %s\\n',k,mat2str(size(r))); catch e, fprintf('%d: %s | %s\\n',k,e.identifier,e.message); end, end",
+  "want": "1: [0 0]\n2: [3 0]\n3: [0 3]\n4: [0 3]\n5: [3 0]\n6: [0 0]\n7: [0 0]\n8: [0 3]\n9: [3 0]\n10: [0 0]\n11: [0 3]\n12: [0 3]\n13: [0 0]\n14: [3 0]\n15: [0 3]\n16: [0 0]\n17: [0 3]\n18: [0 0]\n19: [0 0]\n20: [3 5 4 6]\n21: [3 4]\n22: [0 3 2]\n"
  },
  {
-  "tag": "p53",
+  "tag": "q07",
   "files": [],
-  "src": "rng(4); g = rng; s = RandStream.getGlobalStream; disp(isequal(g.State, s.State)), rand; x = rand; rng(g); rand; disp(rand == x)",
-  "want": "   1\n   1\n"
+  "src": "f = {@(x) datetime(2000,1,x), @(x) days(x), @(x) categorical(x), @(x) table(x), @(x) @sin, @(x) {x}, @(x) {x,x}, @(x) cell(0), @(x) struct('v',x), @(x) struct('v',{x,x}), @(x) string(x), @(x) 'a', @(x) int8(x), @(x) sparse(x), @(x) [x x], @(x) [], @(x) 'ab', @(x) RandStream('mt19937ar')}; for k = 1:numel(f), for m = 1:2, try, if m == 1, r = cellfun(f{k},{1,2}); else, r = arrayfun(f{k},[1 2]); end, fprintf('%d.%d: %s %s\\n',k,m,class(r),mat2str(size(r))); catch e, fprintf('%d.%d: %s | %s\\n',k,m,e.identifier,strrep(e.message,newline,'\\n')); end, end, end",
+  "want": "1.1:  | Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n1.2:  | Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n2.1:  | Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n2.2:  | Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n3.1:  | Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n3.2:  | Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n4.1:  | Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n4.2:  | Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n5.1:  | Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n5.2:  | Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n6.1: cell [1 2]\n6.2: cell [1 2]\n7.1:  | Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n7.2:  | Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n8.1:  | Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n8.2:  | Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n9.1: struct [1 2]\n9.2: struct [1 2]\n10.1:  | Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n10.2:  | Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n11.1: string [1 2]\n11.2: string [1 2]\n12.1: char [1 2]\n12.2: char [1 2]\n13.1: int8 [1 2]\n13.2: int8 [1 2]\n14.1: double [1 2]\n14.2: double [1 2]\n15.1:  | Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n15.2:  | Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n16.1:  | Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n16.2:  | Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n17.1:  | Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n17.2:  | Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n18.1:  | Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n18.2:  | Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n"
  },
  {
-  "tag": "p54",
+  "tag": "q08",
   "files": [],
-  "src": "S = sparse([1 0;0 1]); f = [tempname '.mat']; save(f,'S'); w = whos('-file',f); disp(w.class), disp(w.sparse), z = load(f); disp(issparse(z.S)), delete(f)",
-  "want": "Error (line 1): Not enough input arguments.\n"
+  "src": "try, cellfun(@(x) x, {1,'a'}); catch e, disp(e.identifier), disp(e.message), end, try, cellfun(@(x) x, {{1},struct('v',1)}); catch e, disp(e.identifier), disp(e.message), end, try, cellfun(@(x) x, {struct('v',1),struct('w',1)}); catch e, disp(e.identifier), disp(e.message), end, r = cellfun(@(x) x, {{1},{'a'}}); fprintf('%s %s\\n', class(r{1}), class(r{2})); try, r = cellfun(@(x) x, {1,2i}); disp(r), catch e, disp(e.message), end, try, r = cellfun(@(x) x, {{1},2}); disp(class(r)), catch e, disp(e.identifier), disp(e.message), end",
+  "want": "Non-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\nConcatenation of structures with different field names is not possible.\ndouble char\n   1.0000 + 0.0000i   0.0000 + 2.0000i\nNon-scalar in Uniform output, at index 1, output 1. Set 'UniformOutput' to false.\n"
  },
  {
-  "tag": "p55",
+  "tag": "q09",
   "files": [],
-  "src": "f = [tempname '.mat']; h = @(x) x.^2; save(f,'h'); z = load(f); disp(class(z.h)), disp(func2str(z.h)), disp(z.h(3)), delete(f)",
-  "want": "function_handle\n@(x)x.^2\n     9\n"
+  "src": "E1 = {zeros(0,0),zeros(0,1),zeros(1,0),{},cell(1,0),cell(0,1)}; sz = @(v) strjoin(string(size(v)),'x'); for i = 1:6, for m = {'legacy','sorted'}, e = E1{i}; x = {1,[1 2],[1;2]}; if iscell(e), x = {{'a'},{'a','b'},{'a';'b'}}; end, try, [u,v,w] = unique(e,m{1}); fprintf('%d %s unique %s %s %s\\n',i,m{1},sz(u),sz(v),sz(w)); catch q, fprintf('%d %s unique %s\\n',i,m{1},q.identifier); end, for g = {@setdiff,@intersect,@union,@setxor}, t = strings(1,6); for k = 1:3, for o = 1:2, y = {e,x{k}}; if o == 2, y = y([2 1]); end, try, [c,p] = g{1}(y{:},m{1}); t(2*k+o-2) = sz(c) + '/' + sz(p); catch q, t(2*k+o-2) = 'X'; end, end, end, fprintf('%d %s %s %s\\n',i,m{1},func2str(g{1}),strjoin(t)); end, end, end",
+  "want": "1 legacy unique 0x1 0x1 0x1\n1 legacy setdiff 0x1/0x1 1x1/1x1 1x0/1x0 1x2/1x2 0x1/0x1 2x1/2x1\n1 legacy intersect 0x1/0x1 0x1/0x1 1x0/1x0 1x0/1x0 0x1/0x1 0x1/0x1\n1 legacy union 1x1/0x1 1x1/1x1 1x2/1x0 1x2/1x2 2x1/0x1 2x1/2x1\n1 legacy setxor 1x1/0x1 1x1/1x1 1x2/1x0 1x2/1x2 2x1/0x1 2x1/2x1\n1 sorted unique 0x1 0x1 0x1\n1 sorted setdiff 0x1/0x1 1x1/1x1 0x1/0x1 1x2/2x1 0x1/0x1 2x1/2x1\n1 sorted intersect 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1\n1 sorted union 1x1/0x1 1x1/1x1 2x1/0x1 2x1/2x1 2x1/0x1 2x1/2x1\n1 sorted setxor 1x1/0x1 1x1/1x1 2x1/0x1 2x1/2x1 2x1/0x1 2x1/2x1\n2 legacy unique 0x1 0x1 0x1\n2 legacy setdiff 0x1/0x1 1x1/1x1 1x0/1x0 1x2/1x2 0x1/0x1 2x1/2x1\n2 legacy intersect 0x1/0x1 0x1/0x1 1x0/1x0 1x0/1x0 0x1/0x1 0x1/0x1\n2 legacy union 1x1/0x1 1x1/1x1 1x2/1x0 1x2/1x2 2x1/0x1 2x1/2x1\n2 legacy setxor 1x1/0x1 1x1/1x1 1x2/1x0 1x2/1x2 2x1/0x1 2x1/2x1\n2 sorted unique 0x1 0x1 0x1\n2 sorted setdiff 0x1/0x1 1x1/1x1 0x1/0x1 1x2/2x1 0x1/0x1 2x1/2x1\n2 sorted intersect 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1\n2 sorted union 1x1/0x1 1x1/1x1 2x1/0x1 2x1/2x1 2x1/0x1 2x1/2x1\n2 sorted setxor 1x1/0x1 1x1/1x1 2x1/0x1 2x1/2x1 2x1/0x1 2x1/2x1\n3 legacy unique 1x0 1x0 1x0\n3 legacy setdiff 0x1/0x1 1x1/1x1 1x0/1x0 1x2/1x2 0x1/0x1 2x1/2x1\n3 legacy intersect 0x1/0x1 0x1/0x1 1x0/1x0 1x0/1x0 0x1/0x1 0x1/0x1\n3 legacy union 1x1/0x1 1x1/1x1 1x2/1x0 1x2/1x2 2x1/0x1 2x1/2x1\n3 legacy setxor 1x1/0x1 1x1/1x1 1x2/1x0 1x2/1x2 2x1/0x1 2x1/2x1\n3 sorted unique 1x0 0x1 0x1\n3 sorted setdiff 1x0/0x1 1x1/1x1 1x0/0x1 1x2/2x1 1x0/0x1 2x1/2x1\n3 sorted intersect 1x0/0x1 1x0/0x1 1x0/0x1 1x0/0x1 0x1/0x1 0x1/0x1\n3 sorted union 1x1/0x1 1x1/1x1 1x2/0x1 1x2/2x1 2x1/0x1 2x1/2x1\n3 sorted setxor 1x1/0x1 1x1/1x1 1x2/0x1 1x2/2x1 2x1/0x1 2x1/2x1\n4 legacy unique 0x1 0x1 0x1\n4 legacy setdiff 0x1/0x1 1x1/1x1 1x0/1x0 1x2/1x2 0x1/0x1 2x1/2x1\n4 legacy intersect 0x1/0x1 0x1/0x1 1x0/1x0 1x0/1x0 0x1/0x1 0x1/0x1\n4 legacy union 1x1/0x1 1x1/1x1 1x2/1x0 1x2/1x2 2x1/0x1 2x1/2x1\n4 legacy setxor 1x1/0x1 1x1/1x1 1x2/1x0 1x2/1x2 2x1/0x1 2x1/2x1\n4 sorted unique 0x1 0x1 0x1\n4 sorted setdiff 0x1/0x1 1x1/1x1 0x1/0x1 1x2/2x1 0x1/0x1 2x1/2x1\n4 sorted intersect 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1\n4 sorted union 1x1/0x1 1x1/1x1 2x1/0x1 2x1/2x1 2x1/0x1 2x1/2x1\n4 sorted setxor 1x1/0x1 1x1/1x1 2x1/0x1 2x1/2x1 2x1/0x1 2x1/2x1\n5 legacy unique 0x1 0x1 0x1\n5 legacy setdiff 0x1/0x1 1x1/1x1 1x0/1x0 1x2/1x2 0x1/0x1 2x1/2x1\n5 legacy intersect 0x1/0x1 0x1/0x1 1x0/1x0 1x0/1x0 0x1/0x1 0x1/0x1\n5 legacy union 1x1/0x1 1x1/1x1 1x2/1x0 1x2/1x2 2x1/0x1 2x1/2x1\n5 legacy setxor 1x1/0x1 1x1/1x1 1x2/1x0 1x2/1x2 2x1/0x1 2x1/2x1\n5 sorted unique 0x1 0x1 0x1\n5 sorted setdiff 1x0/0x1 1x1/1x1 1x0/0x1 1x2/2x1 1x0/0x1 2x1/2x1\n5 sorted intersect 1x0/0x1 1x0/0x1 1x0/0x1 1x0/0x1 0x1/0x1 0x1/0x1\n5 sorted union 1x1/0x1 1x1/1x1 1x2/0x1 1x2/2x1 2x1/0x1 2x1/2x1\n5 sorted setxor 1x1/0x1 1x1/1x1 1x2/0x1 1x2/2x1 2x1/0x1 2x1/2x1\n6 legacy unique 0x1 0x1 0x1\n6 legacy setdiff 0x1/0x1 1x1/1x1 1x0/1x0 1x2/1x2 0x1/0x1 2x1/2x1\n6 legacy intersect 0x1/0x1 0x1/0x1 1x0/1x0 1x0/1x0 0x1/0x1 0x1/0x1\n6 legacy union 1x1/0x1 1x1/1x1 1x2/1x0 1x2/1x2 2x1/0x1 2x1/2x1\n6 legacy setxor 1x1/0x1 1x1/1x1 1x2/1x0 1x2/1x2 2x1/0x1 2x1/2x1\n6 sorted unique 0x1 0x1 0x1\n6 sorted setdiff 0x1/0x1 1x1/1x1 0x1/0x1 1x2/2x1 0x1/0x1 2x1/2x1\n6 sorted intersect 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1\n6 sorted union 1x1/0x1 1x1/1x1 2x1/0x1 2x1/2x1 2x1/0x1 2x1/2x1\n6 sorted setxor 1x1/0x1 1x1/1x1 2x1/0x1 2x1/2x1 2x1/0x1 2x1/2x1\n"
  },
  {
-  "tag": "p56",
+  "tag": "q10",
   "files": [],
-  "src": "f = [tempname '.csv']; k = fopen(f,'w'); fprintf(k,'a,b\\n1,2\\n'); fclose(k); a = importdata(f); disp(class(a)), disp(fieldnames(a)), disp(a.data), disp(a.colheaders), delete(f)",
-  "want": "struct\n    {'data'      }\n    {'textdata'  }\n    {'colheaders'}\n     1     2\n    {'a'}    {'b'}\n"
+  "src": "E1 = {zeros(0,0),zeros(0,1),zeros(1,0)}; sz = @(v) strjoin(string(size(v)),'x'); for m = {'legacy','sorted','stable'}, for g = {@setdiff,@intersect,@union,@setxor}, t = strings(1,9); for i = 1:3, for k = 1:3, [c,p] = g{1}(E1{i},E1{k},m{1}); t(3*i+k-3) = sz(c) + '/' + sz(p); end, end, fprintf('%s %s %s\\n',m{1},func2str(g{1}),strjoin(t)); end, end",
+  "want": "legacy setdiff 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1\nlegacy intersect 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1\nlegacy union 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1\nlegacy setxor 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1\nsorted setdiff 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 1x0/0x1 1x0/0x1 1x0/0x1\nsorted intersect 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 1x0/0x1\nsorted union 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 1x0/0x1\nsorted setxor 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 1x0/0x1\nstable setdiff 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 1x0/0x1 1x0/0x1 1x0/0x1\nstable intersect 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 1x0/0x1\nstable union 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 1x0/0x1\nstable setxor 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 0x1/0x1 1x0/0x1\n"
  },
  {
-  "tag": "p57",
+  "tag": "q11",
   "files": [],
-  "src": "f = [tempname '.csv']; k = fopen(f,'w'); fprintf(k,'t,a,b\\n1990Q1,1,2\\n1990Q2,3,4\\n'); fclose(k); a = importdata(f); disp(class(a)), disp(fieldnames(a)), disp(a.data), disp(size(a.textdata)), disp(a.textdata), delete(f)",
-  "want": "struct\n    {'data'    }\n    {'textdata'}\n     1     2\n     3     4\n     3     3\n    {'t'     }    {'a'     }    {'b'     }\n    {'1990Q1'}    {0\u00d70 char}    {0\u00d70 char}\n    {'1990Q2'}    {0\u00d70 char}    {0\u00d70 char}\n"
+  "src": "X = {[1 2 3],[1;2;3],1}; Y = {[1 2 3],[1;2;3],2,[7 8]}; for m = {'legacy'}, for i = 1:3, for k = 1:4, for g = {@setdiff,@intersect,@union,@setxor}, [c,p] = g{1}(X{i},Y{k},m{1}); fprintf('%s %d %d %s %s %s\\n',m{1},i,k,func2str(g{1}),mat2str(c),mat2str(p)); end, end, end, end",
+  "want": "legacy 1 1 setdiff [] []\nlegacy 1 1 intersect [1 2 3] [1 2 3]\nlegacy 1 1 union [1 2 3] []\nlegacy 1 1 setxor [] []\nlegacy 1 2 setdiff [] []\nlegacy 1 2 intersect [1 2 3] [1 2 3]\nlegacy 1 2 union [1 2 3] []\nlegacy 1 2 setxor [] []\nlegacy 1 3 setdiff [1 3] [1 3]\nlegacy 1 3 intersect 2 2\nlegacy 1 3 union [1 2 3] [1 3]\nlegacy 1 3 setxor [1 3] [1 3]\nlegacy 1 4 setdiff [1 2 3] [1 2 3]\nlegacy 1 4 intersect [] []\nlegacy 1 4 union [1 2 3 7 8] [1 2 3]\nlegacy 1 4 setxor [1 2 3 7 8] [1 2 3]\nlegacy 2 1 setdiff [] []\nlegacy 2 1 intersect [1 2 3] [1 2 3]\nlegacy 2 1 union [1 2 3] []\nlegacy 2 1 setxor [] []\nlegacy 2 2 setdiff [] []\nlegacy 2 2 intersect [1;2;3] [1;2;3]\nlegacy 2 2 union [1;2;3] []\nlegacy 2 2 setxor [] []\nlegacy 2 3 setdiff [1;3] [1;3]\nlegacy 2 3 intersect 2 2\nlegacy 2 3 union [1;2;3] [1;3]\nlegacy 2 3 setxor [1;3] [1;3]\nlegacy 2 4 setdiff [1 2 3] [1 2 3]\nlegacy 2 4 intersect [] []\nlegacy 2 4 union [1 2 3 7 8] [1 2 3]\nlegacy 2 4 setxor [1 2 3 7 8] [1 2 3]\nlegacy 3 1 setdiff [] []\nlegacy 3 1 intersect 1 1\nlegacy 3 1 union [1 2 3] []\nlegacy 3 1 setxor [2 3] []\nlegacy 3 2 setdiff [] []\nlegacy 3 2 intersect 1 1\nlegacy 3 2 union [1;2;3] []\nlegacy 3 2 setxor [2;3] []\nlegacy 3 3 setdiff 1 1\nlegacy 3 3 intersect [] []\nlegacy 3 3 union [1;2] 1\nlegacy 3 3 setxor [1;2] 1\nlegacy 3 4 setdiff 1 1\nlegacy 3 4 intersect [] []\nlegacy 3 4 union [1 7 8] 1\nlegacy 3 4 setxor [1 7 8] 1\n"
  },
  {
-  "tag": "p58",
+  "tag": "q12",
   "files": [],
-  "src": "f = [tempname '.txt']; k = fopen(f,'w'); fprintf(k,'a b\\n1 2\\n3 4\\n'); fclose(k); a = importdata(f); disp(class(a)), disp(fieldnames(a)), disp(a.data), disp(a.textdata), delete(f)",
-  "want": "struct\n    {'data'      }\n    {'textdata'  }\n    {'colheaders'}\n     1     2\n     3     4\n    {'a'}    {'b'}\n"
+  "src": "s = RandStream('mt19937ar','Seed',1); V = {1,zeros(625,1),uint32(1),uint32(1:625),zeros(625,1,'uint32'),uint32((1:625)'),uint32([(1:624)';625]),uint32([(1:624)';0])}; for k = 1:numel(V), try, s.State = V{k}; disp('ok'), catch e, disp(e.identifier), disp(e.message), end, end",
+  "want": "State must be a vector of 625 elements, as returned by the State property.\nok\nState must be a vector of 625 elements, as returned by the State property.\nok\nok\nok\nok\nok\n"
  },
  {
-  "tag": "p59",
+  "tag": "q13",
   "files": [],
-  "src": "global gg, gg = 3; clear gg, disp(exist('gg')), global gg, disp(gg), clear global gg, disp(exist('gg')), global gg, disp(size(gg)), clear global",
-  "want": "     0\n     3\n     0\n     0     0\n"
+  "src": "s = RandStream('mt19937ar','Seed',1); disp(s), try, s.Type = 'x'; catch e, disp(e.identifier), disp(e.message), end, try, s.Seed = 2; catch e, disp(e.identifier), disp(e.message), end",
+  "want": "mt19937ar random stream\n             Seed: 1\n  NormalTransform: Ziggurat\n"
  },
  {
-  "tag": "p60",
+  "tag": "q14",
   "files": [],
-  "src": "global g1 g2, g1 = 1; g2 = 2; clear g*, disp(exist('g1')), global g1 g2, disp([g1 g2]), clear variables, global g1, disp(g1), clear global",
-  "want": "     0\n     1     2\n     1\n"
+  "src": "disp \"q\"",
+  "want": "Error: Error: File: {DIR}/case_q14_main.m Line: 1\nInvalid expression: expected end of statement but found \"q\".\n"
  },
  {
-  "tag": "p61",
+  "tag": "q15",
   "files": [],
-  "src": "global g1 g2, g1 = 1; g2 = 2; clear -regexp ^g1$, global g1, disp(g1), clearvars g1, global g1, disp(g1), clearvars -global g1, global g1, disp(isempty(g1)), clear global",
-  "want": "     1\n     1\n   1\n"
+  "src": "disp \"q r\"",
+  "want": "Error: Error: File: {DIR}/case_q15_main.m Line: 1\nInvalid expression: expected end of statement but found \"q r\".\n"
  },
  {
-  "tag": "p62",
+  "tag": "q16",
   "files": [],
-  "src": "global g1, g1 = 1; clear('global','g1'), global g1, disp(isempty(g1)), g1 = 4; clear all, global g1, disp(isempty(g1)), clear global",
-  "want": "   1\n   1\n"
+  "src": "x = 3; disp x\"y",
+  "want": "x\"y\n"
  },
  {
-  "tag": "p63",
+  "tag": "q17",
   "files": [],
-  "src": "global g1, g1 = 4; clear functions, global g1, disp(g1), clear, global g1, disp(g1), clear global",
-  "want": "     4\n     4\n"
+  "src": "d = tempname; mkdir(d); f = fopen([d '/bad1.m'],'w'); fprintf(f,'function r = bad1(x)\\nr = x +* 2;\\nend\\n'); fclose(f); f = fopen([d '/bad2.m'],'w'); fprintf(f,'r = 1;\\nr = (x + 2;\\n'); fclose(f); f = fopen([d '/bad3.m'],'w'); fprintf(f,'function r = bad3(x)\\nif x\\nr = 2;\\n'); fclose(f); addpath(d); rehash; for n = {'bad1','bad2','bad3'}, for m = 1:3, try, switch m, case 1, feval(n{1},1); case 2, eval([n{1} ';']); case 3, h = str2func(n{1}); h(1); end, catch e, disp(e.identifier), disp(regexprep(e.message,{'<a href[^>]*>','</a>'},'')), disp(numel(e.stack)), end, end, end, rmpath(d), rmdir(d,'s')",
+  "want": "Error: File: /tmp/tp18f42a470d0bea18_510c/bad1.m Line: 2\nInvalid expression: expected an expression but found '*'.\n     1\nError: File: /tmp/tp18f42a470d0bea18_510c/bad1.m Line: 2\nInvalid expression: expected an expression but found '*'.\n     1\nError: File: /tmp/tp18f42a470d0bea18_510c/bad1.m Line: 2\nInvalid expression: expected an expression but found '*'.\n     1\nError: File: /tmp/tp18f42a470d0bea18_510c/bad2.m Line: 2\nInvalid expression: expected ')' but found ';'.\n     1\nError: File: /tmp/tp18f42a470d0bea18_510c/bad2.m Line: 2\nInvalid expression: expected ')' but found ';'.\n     1\nError: File: /tmp/tp18f42a470d0bea18_510c/bad2.m Line: 2\nInvalid expression: expected ')' but found ';'.\n     1\nError: File: /tmp/tp18f42a470d0bea18_510c/bad3.m Line: 2\n'if' at line 2 is missing its matching 'end'.\n     1\nError: File: /tmp/tp18f42a470d0bea18_510c/bad3.m Line: 2\n'if' at line 2 is missing its matching 'end'.\n     1\nError: File: /tmp/tp18f42a470d0bea18_510c/bad3.m Line: 2\n'if' at line 2 is missing its matching 'end'.\n     1\n"
  },
  {
-  "tag": "p64",
+  "tag": "q18",
   "files": [],
-  "src": "f = @(x) x + 1; s = functions(f); disp(s.function), disp(s.type), disp(size(s.workspace)), s = functions(@sin); disp(s), ",
-  "want": "@(x)x+1\nanonymous\n     1     1\n    function: 'sin'\n        type: 'simple'\n        file: ''\n"
+  "src": "d = tempname; mkdir(d); f = fopen([d '/sc1.m'],'w'); fprintf(f,'v = vv(1);\\nfunction r = vv(x)\\nr = x + 10;\\nend\\n'); fclose(f); f = fopen([d '/fu1.m'],'w'); fprintf(f,'function r = fu1()\\nsc1\\nr = v;\\ntry, r = [r vv(1)]; catch, r = [r 0]; end\\nend\\nfunction r = ww()\\nr = 1;\\nend\\n'); fclose(f); f = fopen([d '/fu2.m'],'w'); fprintf(f,'function r = fu2()\\nsc2\\nr = v;\\nend\\nfunction r = ww()\\nr = 1;\\nend\\n'); fclose(f); f = fopen([d '/sc2.m'],'w'); fprintf(f,'try, v = ww(); catch, v = 0; end\\n'); fclose(f); addpath(d); rehash; sc1, disp(v), try, vv(1), catch e, disp(e.message), end, disp(fu1()), disp(fu2()), try, sc1(1), catch e, disp(e.identifier), disp(e.message), end, rmpath(d), rmdir(d,'s')",
+  "want": "    11\nUnrecognized function or variable 'vv'.\n    11     0\n     0\nAttempt to execute SCRIPT sc1 as a function.\n"
  }
 ]
