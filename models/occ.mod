@@ -1,0 +1,17 @@
+var x infl r rnot g;
+varexo eg;
+parameters sigma kappa bet phipi phix rhog rlb;
+sigma=1.5; kappa=0.1; bet=0.99; phipi=1.5; phix=0.25; rhog=0.8; rlb=-0.5;
+model;
+x = x(+1) - (1/sigma)*(r - infl(+1)) + g;
+infl = bet*infl(+1) + kappa*x;
+rnot = phipi*infl + phix*x;
+[name='rate', relax='zlb'] r = rnot;
+[name='rate', bind='zlb'] r = rlb;
+g = rhog*g(-1) + eg;
+end;
+occbin_constraints; name 'zlb'; bind rnot<rlb; relax rnot>rlb; end;
+steady_state_model; x=0;infl=0;r=0;rnot=0;g=0; end;
+steady;
+shocks(surprise); var eg; periods 1; values -1; end;
+occbin_setup; occbin_solver(simul_periods=30, simul_check_ahead_periods=100);

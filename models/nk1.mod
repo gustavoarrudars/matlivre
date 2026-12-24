@@ -1,0 +1,13 @@
+var x infl r g z;
+varexo eg ez er;
+parameters sigma kappa bet phipi phix rhog rhoz rhor;
+sigma=1.5; kappa=0.15; bet=0.99; phipi=1.5; phix=0.25; rhog=0.7; rhoz=0.5; rhor=0.6;
+model(linear);
+x = x(+1) - (1/sigma)*(r - infl(+1)) + g;
+infl = bet*infl(+1) + kappa*x + z;
+r = rhor*r(-1) + (1-rhor)*(phipi*infl + phix*x) + er;
+g = rhog*g(-1) + eg;
+z = rhoz*z(-1) + ez;
+end;
+shocks; var eg; stderr 0.3; var ez; stderr 0.2; var er; stderr 0.25; end;
+stoch_simul(order=1,irf=5,nograph);

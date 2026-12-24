@@ -1,0 +1,16 @@
+.exo_simul 0 0 
+.endo_simul 0 0 
+.dr 0 0 
+.exo_steady_state 3 1 0 0 0
+.exo_det_steady_state 0 0 
+.exo_det_simul 0 0 
+.initial_steady_state 0 0 
+.initial_exo_steady_state 0 0 
+.gui.ran_estimation 1 1 0
+.gui.ran_stoch_simul 1 1 0
+.gui.ran_calib_smoother 1 1 0
+.gui.ran_perfect_foresight 1 1 0
+.gui.ran_shock_decomposition 1 1 0
+.gui.ran_realtime_shock_decomposition 1 1 0
+.steady_state 5 1 0 0 0 0 0
+.time 1 1 0.53804399999999997

@@ -1,0 +1,10 @@
+var x infl r g z; varexo eg ez; parameters sigma kappa bet rhog rhoz;
+sigma=1.5; kappa=0.15; bet=0.99; rhog=0.7; rhoz=0.5;
+model(linear);
+x = x(+1) - (1/sigma)*(r - infl(+1)) + g;
+infl = bet*infl(+1) + kappa*x + z;
+g = rhog*g(-1) + eg; z = rhoz*z(-1) + ez;
+end;
+shocks; var eg; stderr 0.3; var ez; stderr 0.2; end;
+planner_objective infl^2 + 0.5*x^2 + 0.05*r^2;
+discretionary_policy(instruments=(r), irf=5, planner_discount=0.99, order=1, nograph);
